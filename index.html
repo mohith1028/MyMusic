@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MyMusic</title>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="images/ChatGPT Image Aug 11, 2025, 05_48_14 PM (1).png" type="image/png" />
+
+  <!-- Footer & Image Height Override -->
+  <style>
+    .song-card {
+      background: #181818 !important;
+      border-radius: 12px !important;
+      overflow: hidden !important;
+      display: flex !important;
+      flex-direction: column !important;
+      min-height: 265px !important;
+      position: relative;
+    }
+    .song-card img.song-img {
+      width: 100% !important;
+      height: 180px !important;
+      object-fit: cover !important;
+      border-radius: 12px 12px 0 0 !important;
+    }
+    .song-title {
+      text-align: center !important;
+      padding: 12px 10px 10px 10px !important;
+      min-height: 36px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      color: #fff !important;
+      background: #181818 !important;
+      border-radius: 0 0 12px 12px !important;
+      width: 100% !important;
+      font-size: 16px !important;
+      font-weight: 500 !important;
+      box-sizing: border-box !important;
+      overflow: hidden !important;
+    }
+    .song-options {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #aaa;
+      font-size: 26px;
+      cursor: pointer;
+      z-index: 2;
+    }
+    .song-options-menu {
+      position: absolute;
+      top: 28px;
+      right: 8px;
+      background: #282828;
+      border-radius: 6px;
+      display: none;
+      flex-direction: column;
+      padding: 4px 0;
+      z-index: 3;
+    }
+    .song-options-menu button {
+      background: none;
+      border: 0;
+      padding: 8px 16px;
+      text-align: left;
+      color: #fff;
+      width: 100%;
+      cursor: pointer;
+    }
+    .song-options-menu button:hover {
+      background: #1DB954;
+      color: #000;
+    }
+    @media (max-width: 900px) {
+      .song-card img.song-img {
+        height: 120px !important;
+      }
+      .song-card {
+        min-height: 170px !important;
+      }
+    }
+  </style>
+</head>
+<body class="fade-init">
+
+  <!-- HEADER -->
+  <header>
+    <h1>MyMusic</h1>
+    <nav>
+      <ul>
+        <li id="searchNavItem">
+          <a href="#" id="searchToggle">Search</a>
+        </li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- SEARCH OVERLAY -->
+  <div id="searchOverlay">
+    <div id="searchBox">
+      <input type="text" id="searchInput" placeholder="Search songs..." autocomplete="off" />
+      <div id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <main>
+    <!-- PROFILES GRID -->
+    <section id="profiles" class="active">
+      <h2>Select a Profile</h2>
+      <div id="profileGrid"></div>
+      <button id="addProfileBtn" class="add-profile-btn">＋ Add Profile</button>
+    </section>
+
+    <!-- PLAYLIST SECTION -->
+    <section id="playlist">
+      <button id="backToProfiles" class="fa fa-arrow-circle-left"></button>
+      <h2 id="playlistTitle">My Playlist</h2>
+      <button id="openCatalogueBtn" title="Add Songs from Catalogue">＋ Add Songs</button>
+      <div id="songGrid"></div>
+    </section>
+  </main>
+
+  <!-- PLAYER BAR -->
+  <section id="playerBar" class="hidden">
+    <audio id="audioPlayer" preload="auto"></audio>
+    <div id="bottomInfoRow">
+      <div id="currentArtAndTitle">
+        <img id="currentCoverArt" src="images/ChatGPT Image Aug 11, 2025, 05_48_14 PM (1).png" alt="Cover Art" />
+        <span id="currentSongTitle">Not Playing</span>
+      </div>
+      <div id="progressRow">
+        <span id="current-time">0:00</span>
+        <input type="range" id="seek-bar" />
+        <span id="total-duration">0:00</span>
+      </div>
+
+      <div id="volumeControl">
+        <span id="volumeIcon"><i class="fa-solid fa-volume-high"></i></span>
+        <input type="range" id="volume-bar" min="0" max="100" value="80" />
+      </div>
+    </div>
+
+    <div class="controls-row">
+      <button id="shuffle" title="Shuffle"><i class="fa-solid fa-shuffle"></i></button>
+      <button id="prev" title="Previous"><i class="fa-solid fa-backward-step"></i></button>
+      <button id="playPause" title="Play/Pause"><i class="fa-solid fa-play"></i></button>
+      <button id="next" title="Next"><i class="fa-solid fa-forward-step"></i></button>
+      <button id="repeat" title="Repeat"><i class="fa-solid fa-repeat"></i></button>
+      <button id="lyricsBtn" title="Lyrics"><i class="fa-solid fa-music"></i></button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="mainFooter">
+    <p>Made by Mohith</p>
+  </footer>
+
+  <!-- PROFILE MODAL -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-content">
+      <h3 id="modalTitle">Add New Profile</h3>
+      <form id="profileForm">
+        <label>Profile Name:</label>
+        <input type="text" id="profileNameInput" maxlength="20" required />
+        <label>Profile Picture:</label>
+        <div class="img-preview-wrapper">
+          <img id="profileImagePreview" src="images/blankprofile.webp" alt="Preview" />
+        </div>
+        <input type="file" id="profileImageInput" accept="image/*" />
+        <div class="modal-buttons">
+          <button type="submit">Save</button>
+          <button type="button" id="cancelProfileBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SONG CATALOGUE MODAL -->
+  <div id="catalogueModal" class="modal hidden">
+    <div class="modal-content">
+      <h3>Select Songs to Add to Your list.</h3>
+      <input type="text" id="catalogueSearchInput" placeholder="Search Your Taste..."
+             style="width:100%; padding:8px; border-radius:5px; border:1px solid #333; background:#121212; color:#fff; margin-bottom:10px;">
+      <div id="catalogueList"></div>
+      <div class="modal-buttons">
+        <button type="button" id="addSelectedSongsBtn">Add Selected</button>
+        <button type="button" id="cancelCatalogueBtn">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LYRICS VIEWER MODAL -->
+  <div id="lyricsModal" class="modal hidden">
+    <div class="modal-content" style="position: relative;">
+      <button id="closeLyricsBtn" class="close-lyrics-btn" title="Close Lyrics">×</button>
+      <h3 id="lyricsTitle">Lyrics</h3>
+      <div id="lyricsText" style="
+           white-space: pre-line;
+           max-height: 300px;
+           overflow-y: auto;
+           padding: 10px;
+           background: #121212;
+           color: #ffffff;
+           border-radius: 5px;
+           line-height: 1.4;">
+        No lyrics available.
+      </div>
+    </div>
+  </div>
+
+  <!-- JS -->
+  <script src="script.js"></script>
+</body>
+</html>
